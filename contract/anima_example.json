@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "profile_id": "anima_example",
+  "updated_at": "2026-12-08T00:00:00.000Z",
+  "semantic_tags": {
+    "allow.chair": "椅子を置ける",
+    "allow.bench": "ベンチを置ける",
+    "allow.rock": "座れる岩がある"
+  },
+  "categories": [
+    {
+      "id": "location",
+      "name": "背景",
+      "selection": "required",
+      "candidates": [
+        {"id": "classroom", "prompt": "classroom", "provide": ["allow.chair"]},
+        {"id": "park", "prompt": "park", "provide": ["allow.bench", "allow.rock"]}
+      ]
+    },
+    {
+      "id": "pose",
+      "name": "姿勢",
+      "selection": "required",
+      "candidates": [
+        {"id": "standing", "prompt": "standing"},
+        {
+          "id": "sitting",
+          "prompt": "sitting",
+          "generate": ["support_object"],
+          "render": {
+            "from_category": "support_object",
+            "value_key": "seat_phrase",
+            "template": "sitting {value}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "support_object",
+      "name": "支持物",
+      "selection": "on_demand",
+      "render_keys": ["seat_phrase"],
+      "candidates": [
+        {"id": "chair", "prompt": "chair", "require": ["allow.chair"], "render_values": {"seat_phrase": "on a chair"}},
+        {"id": "bench", "prompt": "bench", "require": ["allow.bench"], "render_values": {"seat_phrase": "on bench"}},
+        {"id": "rock", "prompt": "rock", "require": ["allow.rock"], "render_values": {"seat_phrase": "on a rock"}}
+      ]
+    }
+  ],
+  "external_bindings": [
+    {
+      "match": "sitting on bench",
+      "select": {"pose": "sitting", "support_object": "bench"},
+      "covers": "pose"
+    }
+  ]
+}
